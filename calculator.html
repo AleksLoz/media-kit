@@ -284,11 +284,11 @@
           <span class="pkg-badge-placeholder"></span>
           <div class="pkg-name">Minimum</div>
           <div class="pkg-items">
-            1 dedicated Instagram Reel<br>
-            3–4 Instagram Stories<br>
+            1 Instagram Reel<br>
+            3 Instagram Stories<br>
             3 months organic usage rights
           </div>
-          <div class="pkg-price" id="pp-single">12.500 kr.</div>
+          <div class="pkg-price" id="pp-single">15.500 kr.</div>
           <button class="pkg-btn" onclick="addPkg('single')">Select package +</button>
         </div>
 
@@ -297,13 +297,12 @@
           <span class="pkg-badge">Popular</span>
           <div class="pkg-name">Standard</div>
           <div class="pkg-items">
-            1 dedicated Instagram Reel<br>
-            1 Instagram carousel<br>
+            2 Instagram Reels<br>
             5–6 Instagram Stories<br>
-            Reel cross-posted to TikTok and Facebook<br>
+            Both Reels shared on TikTok and Facebook<br>
             6 months organic usage rights
           </div>
-          <div class="pkg-price" id="pp-standard">21.500 kr.</div>
+          <div class="pkg-price" id="pp-standard">23.750 kr.</div>
           <button class="pkg-btn" onclick="addPkg('standard')">Select package +</button>
         </div>
 
@@ -312,14 +311,14 @@
           <span class="pkg-badge-placeholder"></span>
           <div class="pkg-name">Campaign</div>
           <div class="pkg-items">
-            2 dedicated Instagram Reels<br>
+            2 Instagram Reels<br>
             1 Instagram carousel<br>
             8–9 Instagram Stories<br>
-            Both Reels cross-posted to TikTok and Facebook<br>
+            Both Reels shared on TikTok and Facebook<br>
             12 months organic usage rights<br>
-            3 months paid advertising rights
+            3 months paid advertising rights for both Reels
           </div>
-          <div class="pkg-price" id="pp-campaign">34.500 kr.</div>
+          <div class="pkg-price" id="pp-campaign">35.000 kr.</div>
           <button class="pkg-btn" onclick="addPkg('campaign')">Select package +</button>
         </div>
 
@@ -369,6 +368,24 @@
       </div>
       <div class="cat-panel">
         <div class="add-rows">
+          <div class="add-row" id="ar-extra-reel">
+            <div class="add-info"><div class="add-name">Extra Instagram Reel</div><div class="add-note">Per reel</div></div>
+            <div class="add-price" id="tp-extra-reel">6.500 kr.</div>
+            <div class="qty-ctrl-inline">
+              <button class="qq-btn" onclick="changePkg('extra_reel',-1)">−</button>
+              <span class="qq-val" id="qv-extra-reel">0</span>
+              <button class="qq-btn" onclick="changePkg('extra_reel',1)">+</button>
+            </div>
+          </div>
+          <div class="add-row" id="ar-extra-story">
+            <div class="add-info"><div class="add-name">Extra Instagram Stories</div><div class="add-note">Per story</div></div>
+            <div class="add-price" id="tp-extra-story">900 kr.</div>
+            <div class="qty-ctrl-inline">
+              <button class="qq-btn" onclick="changePkg('extra_story',-1)">−</button>
+              <span class="qq-val" id="qv-extra-story">0</span>
+              <button class="qq-btn" onclick="changePkg('extra_story',1)">+</button>
+            </div>
+          </div>
           <div class="add-row" id="ar-carousel">
             <div class="add-info"><div class="add-name">Extra Instagram carousel</div></div>
             <div class="add-price" id="tp-carousel">5.000 kr.</div>
@@ -609,15 +626,16 @@ const EUR_USD = 1.10;
 let currency = 'DKK';
 
 const DKK = {
-  single: 12500,
-  standard: 21500,
-  campaign: 34500,
+  single: 15500,
+  standard: 23750,
+  campaign: 35000,
   // Collab usage rights (paid ads, per video)
   usage: {'1m':2500, '3m':5000, '6m':8000, '12m':13000},
   // UGC usage rights (paid ads, per video)
   ugcusage: {'1m':500, '3m':1000, '6m':2000, '12m':4000},
   // Collab add-ons
   carousel:5000, linkbio:1500, whitelist:3500, sparkad:2500, raw:2000, giveaway:4500,
+  extra_reel:6500, extra_story:900,
   // Cross-platform
   tiktok:2500, facebook:1500,
   // UGC qty deliverables
@@ -633,7 +651,7 @@ const DISCOUNT_TIERS = [{count:3,pct:15},{count:5,pct:20},{count:8,pct:30}];
 let _lastDiscountPct = 0;
 let _lastAddonCount = 0;
 
-const REEL_COUNTS = {single:1, standard:1, campaign:2};
+const REEL_COUNTS = {single:1, standard:2, campaign:2, extra_reel:1};
 
 const PKG_LABELS = {
   single: 'Minimum',
@@ -643,6 +661,10 @@ const PKG_LABELS = {
 const UGC_QTY_LABELS = {
   ugc_video: 'Video 30–50 sec',
   ugc_photo: 'Lifestyle photo'
+};
+const ADDON_QTY_LABELS = {
+  extra_reel: 'Extra Instagram Reel',
+  extra_story: 'Extra Instagram Story'
 };
 const ADDON_LABELS = {
   carousel:'Extra Instagram carousel',
@@ -677,7 +699,7 @@ function fmtDKK(dkk) {
 }
 
 /* ── STATE ── */
-const qty     = {single:0, standard:0, campaign:0, ugc_video:0, ugc_photo:0};
+const qty     = {single:0, standard:0, campaign:0, extra_reel:0, extra_story:0, ugc_video:0, ugc_photo:0};
 const toggles = new Set();
 let _lines = [], _grandDkk = 0;
 
@@ -767,6 +789,10 @@ function render() {
       const dkk=DKK[k]*v;
       grandDkk+=dkk;
       _lines.push({key:k, label:UGC_QTY_LABELS[k]+(v>1?` ×${v}`:''), dkk, ctrl:true});
+    } else if(ADDON_QTY_LABELS[k]) {
+      const dkk=DKK[k]*v;
+      grandDkk+=dkk;
+      _lines.push({key:k, label:ADDON_QTY_LABELS[k]+(v>1?` ×${v}`:''), dkk, ctrl:true});
     } else if(PKG_LABELS[k]) {
       const dkk=DKK[k]*v;
       grandDkk+=dkk;
@@ -873,6 +899,10 @@ function render() {
   // UGC qty display
   const elV=document.getElementById('qv-ugc-video'); if(elV)elV.textContent=qty.ugc_video;
   const elP=document.getElementById('qv-ugc-photo'); if(elP)elP.textContent=qty.ugc_photo;
+  const elReel=document.getElementById('qv-extra-reel'); if(elReel)elReel.textContent=qty.extra_reel;
+  const elStory=document.getElementById('qv-extra-story'); if(elStory)elStory.textContent=qty.extra_story;
+  document.getElementById('ar-extra-reel')?.classList.toggle('active', qty.extra_reel>0);
+  document.getElementById('ar-extra-story')?.classList.toggle('active', qty.extra_story>0);
 
   // Collab usage note
   const note = document.getElementById('usage-note');
@@ -970,6 +1000,8 @@ function updateLabels() {
   document.getElementById('pp-single').textContent   = fmtDKK(DKK.single);
   document.getElementById('pp-standard').textContent = fmtDKK(DKK.standard);
   document.getElementById('pp-campaign').textContent = fmtDKK(DKK.campaign);
+  document.getElementById('tp-extra-reel').textContent = fmtDKK(DKK.extra_reel);
+  document.getElementById('tp-extra-story').textContent = fmtDKK(DKK.extra_story);
 
   document.getElementById('us-1m').textContent  = fmtDKK(DKK.usage['1m'])+'/video';
   document.getElementById('us-3m').textContent  = fmtDKK(DKK.usage['3m'])+'/video';
